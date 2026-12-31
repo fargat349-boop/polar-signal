@@ -63,7 +63,7 @@ struct View{
  if(!w){HRESULT hr=open(i);if(FAILED(hr)){printf("open %lx\n",hr);close();return;}}
  if(!running){engine->Play();running=true;}
  if(notify->error){SetProp(w,L"Error",HANDLE(uintptr_t(notify->error.load())));ShowWindow(w,SW_HIDE);return;}
- double t=engine->GetCurrentTime(); if(t>.02 && !synced){engine->SetCurrentTime((GetTickCount64()%12000)/1000.0);synced=true;}
+ double t=engine->GetCurrentTime(); if(t>.02 && !synced){engine->SetCurrentTime((GetTickCount64()%11000)/1000.0);synced=true;}
  SetProp(w,L"Time",HANDLE(uintptr_t(t*1000)));
  PROPVARIANT stat{};if(SUCCEEDED(engine->GetStatistics(MF_MEDIA_ENGINE_STATISTIC_FRAMES_RENDERED,&stat)))SetProp(w,L"Frames",HANDLE(uintptr_t(stat.ulVal)));PropVariantClear(&stat);
  if(t>.01&&!(GetWindowLongW(w,GWL_STYLE)&WS_VISIBLE)){
