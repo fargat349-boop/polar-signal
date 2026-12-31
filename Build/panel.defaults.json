@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "pc",
+      "label": "Этот ПК",
+      "target": "C:\\Windows\\explorer.exe",
+      "args": "shell:MyComputerFolder",
+      "workingDirectory": "",
+      "icon": "Profile\\App0.png"
+    },
+    {
+      "id": "chrome",
+      "label": "Chrome",
+      "target": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "args": "",
+      "workingDirectory": "",
+      "icon": "Profile\\App1.png"
+    },
+    {
+      "id": "code",
+      "label": "VS Code",
+      "target": "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe",
+      "args": "",
+      "workingDirectory": "",
+      "icon": "Profile\\App2.png"
+    },
+    {
+      "id": "powershell",
+      "label": "PowerShell",
+      "target": "%LOCALAPPDATA%\\Microsoft\\WindowsApps\\wt.exe",
+      "args": "-w PolarSignalV4 new-tab -p \"Windows PowerShell\" --title \"PowerShell · PolarSignalV4\" --suppressApplicationTitle",
+      "workingDirectory": "%USERPROFILE%",
+      "icon": "Profile\\App3.png"
+    },
+    {
+      "id": "discord",
+      "label": "Discord",
+      "target": "%LOCALAPPDATA%\\Discord\\Discord.exe",
+      "args": "",
+      "workingDirectory": "%LOCALAPPDATA%\\Discord",
+      "icon": "Profile\\App4.png"
+    },
+    {
+      "id": "chatgpt",
+      "label": "ChatGPT",
+      "target": "%USERPROFILE%\\Desktop\\ChatGPT.lnk",
+      "args": "",
+      "workingDirectory": "",
+      "icon": "Profile\\Native5.png"
+    },
+    {
+      "id": "steam",
+      "label": "Steam",
+      "target": "C:\\Program Files (x86)\\Steam\\steam.exe",
+      "args": "",
+      "workingDirectory": "",
+      "icon": "Profile\\App6.png"
+    },
+    {
+      "id": "media",
+      "label": "Медиаплеер",
+      "target": "C:\\Windows\\explorer.exe",
+      "args": "shell:AppsFolder\\Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic",
+      "workingDirectory": "",
+      "icon": "Profile\\App7.png"
+    },
+    {
+      "id": "pictures",
+      "label": "Изображения",
+      "target": "C:\\Windows\\explorer.exe",
+      "args": "shell:My Pictures",
+      "workingDirectory": "",
+      "icon": "Profile\\App8.png"
+    },
+    {
+      "id": "downloads",
+      "label": "Загрузки",
+      "target": "C:\\Windows\\explorer.exe",
+      "args": "shell:Downloads",
+      "workingDirectory": "",
+      "icon": "Profile\\App9.png"
+    },
+    {
+      "id": "taskmgr",
+      "label": "Диспетчер задач",
+      "target": "C:\\Windows\\System32\\Taskmgr.exe",
+      "args": "",
+      "workingDirectory": "",
+      "icon": "Profile\\App10.png"
+    },
+    {
+      "id": "settings",
+      "label": "Настройки",
+      "target": "C:\\Windows\\explorer.exe",
+      "args": "ms-settings:",
+      "workingDirectory": "",
+      "icon": "Profile\\App11.png"
+    }
+  ]
+}

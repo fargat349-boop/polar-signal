@@ -1,0 +1,14 @@
+﻿using System;using System.Windows;using System.IO;using System.Reflection;
+public class Probe{
+[STAThread] public static void Main(string[] a){
+var app=new Application();var asm=Assembly.LoadFrom(Path.Combine(a[0],"PolarPanelEditor.exe"));
+var view=asm.GetType("PolarSignal.Editor.EditorWindow");var store=asm.GetType("PolarSignal.Editor.PanelStore");
+Directory.CreateDirectory(a[1]);var w=(Window)Activator.CreateInstance(view,new object[]{a[0],a[1]});
+var el=(FrameworkElement)w.Content;el.Measure(new Size(900,700));el.Arrange(new Rect(0,0,900,700));el.UpdateLayout();
+if(w.IsVisible||el.DesiredSize.Width<10)throw new Exception("Unexpected window");w.Close();
+object obj=Activator.CreateInstance(store,new object[]{a[0],a[1]});
+store.GetMethod("Move").Invoke(obj,new object[]{1,0});for(int i=0;i<3;i++)store.GetMethod("AddWidget").Invoke(obj,new object[]{i});
+store.GetMethod("Save").Invoke(obj,null);
+var value=File.ReadAllText(Path.Combine(a[1],"panel.json"));if(!value.Contains("widget:weather"))throw new Exception("write failed");
+Console.WriteLine("Editor window constructed invisibly; 12 items reordered + 3 widgets saved.");
+}}

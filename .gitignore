@@ -1,0 +1,8 @@
+# Результаты локальных проверок и временные копии
+/Checks/
+/Kazan-*/
+/Media-*/
+Build/*.prev.*
+*.tmp
+Thumbs.db
+.DS_Store
