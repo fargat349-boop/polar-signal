@@ -48,22 +48,38 @@ partial class Polar {
  }catch{meter=null;}
  }
  static Window[] extra=new Window[9];
+ static Border ExBtn(string label,Action click,double w,double h,bool accent=false,bool left=false,double fontSize=12.5){
+  var t=new TextBlock{Text=label,FontSize=fontSize,Foreground=Col(accent?"#04242D":"#E8F5FC"),FontWeight=FontWeight.FromOpenTypeWeight(accent?600:400),HorizontalAlignment=left?HorizontalAlignment.Left:HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,Margin=new Thickness(left?10:5,0,left?10:5,0)};
+  var bg0=accent?StGrad(Color.FromRgb(0x9E,0xF5,0xE1),Color.FromRgb(0x5F,0xD4,0xC2),90):StA(0x1A,255,255,255);
+  var bg1=accent?StGrad(Color.FromRgb(0xC2,0xFF,0xF2),Color.FromRgb(0x7A,0xEA,0xD8),90):StA(0x2E,255,255,255);
+  var bd0=accent?StA(0x55,255,255,255):StA(0x22,255,255,255);
+  var bd1=accent?StA(0x88,255,255,255):StA(0x66,0x90,0xF8,0xDC);
+  var b=new Border{Child=t,CornerRadius=new CornerRadius(10),Width=w,Height=h,Background=bg0,BorderBrush=bd0,BorderThickness=new Thickness(1),Cursor=Cursors.Hand};
+  b.MouseEnter+=(s,e)=>{b.Background=bg1;b.BorderBrush=bd1;};
+  b.MouseLeave+=(s,e)=>{b.Background=bg0;b.BorderBrush=bd0;};
+  b.MouseLeftButtonDown+=(s,e)=>{e.Handled=true;};
+  b.MouseLeftButtonUp+=(s,e)=>{e.Handled=true;try{click();}catch(Exception ex){Notify(label,ex.Message);}};
+  return b;
+ }
+ static bool VisibleEntry(string p){try{var a=File.GetAttributes(p);return (a&(FileAttributes.Hidden|FileAttributes.System))==0;}catch{return false;}}
  static Canvas Small(int i){
  var c=new Canvas{Width=300,Height=i==7?214:i is 6 or 8?162:112};
- var bg=new Border{Width=c.Width,Height=c.Height,CornerRadius=new CornerRadius(19),Background=Col(i==8?"#ED5B4026":"#EB112B3C"),BorderBrush=Col("#91BDE7F7"),BorderThickness=new Thickness(1.3)};
+ var bg=new Border{Width=c.Width,Height=c.Height,CornerRadius=new CornerRadius(19),Background=i==8?StGrad(Color.FromArgb(0xEE,0x62,0x44,0x2A),Color.FromArgb(0xE8,0x3C,0x27,0x18),125):StGrad(Color.FromArgb(0xEC,0x16,0x30,0x49),Color.FromArgb(0xE6,0x08,0x17,0x28),125),BorderBrush=Col("#91BDE7F7"),BorderThickness=new Thickness(1.3)};
  Place(c,bg,0,0);Txt(c,titlesRU[i].ToUpper(ru),18,10,260,25,12,"#90F8DC",600,true);
  if(i==3){int pos=0;foreach(var e in new[]{("Назад",177),("Пуск / пауза",179),("Далее",176)}){
- var b=Button(e.Item1,()=>{keybd_event((byte)e.Item2,0,0,UIntPtr.Zero);keybd_event((byte)e.Item2,0,2,UIntPtr.Zero);});b.Width=pos==1?112:74;b.Height=41;b.Margin=new Thickness(0);Place(c,b,pos==0?14:pos==1?94:212,48);pos++;}}
+ var b=ExBtn(e.Item1,()=>{keybd_event((byte)e.Item2,0,0,UIntPtr.Zero);keybd_event((byte)e.Item2,0,2,UIntPtr.Zero);},pos==1?112:74,41,false,false,13);Place(c,b,pos==0?14:pos==1?94:212,48);pos++;}}
  if(i==4){chart=new Canvas{Width=270,Height=54};for(int n=0;n<30;n++)Place(chart,new Border{Background=Col("#91F9D8"),CornerRadius=new CornerRadius(3),Width=6,Height=2},9*n,48);Place(c,chart,17,39);}
- if(i==5){systemText=new TextBlock{Foreground=Brushes.White,FontSize=17,Text=Metrics()};Place(c,systemText,18,53);}
- if(i==6||i==8){var s=new TextBlock{Text=i==6?opt.Note:opt.Sticker,TextWrapping=TextWrapping.Wrap,TextTrimming=TextTrimming.CharacterEllipsis,Width=268,Height=102,Foreground=Brushes.White,FontSize=i==6?15:19};Place(c,s,17,41);}
+ if(i==5){systemText=new TextBlock{Foreground=Col("#E8F5FC"),FontSize=17,Text=Metrics()};Place(c,systemText,18,53);}
+ if(i==6||i==8){
+  string text=i==6?opt.Note:opt.Sticker;bool empty=string.IsNullOrWhiteSpace(text);
+  var s=new TextBlock{Text=empty?"Правый клик по виджету → Настройки, чтобы добавить текст":text,TextWrapping=TextWrapping.Wrap,TextTrimming=TextTrimming.CharacterEllipsis,Width=268,Height=102,Foreground=empty?StA(0x99,0xCF,0xE3,0xEE):Brushes.White,FontSize=empty?14:i==6?15:19};Place(c,s,17,41);}
  if(i==7){
- var header=Button("Открыть папку",()=>OpenItem(opt.Folder));header.Margin=new Thickness(0);Place(c,header,141,7);
- try{int n=0;foreach(string p in Directory.EnumerateFileSystemEntries(opt.Folder).Take(5)){
- var b=Button(Path.GetFileName(p),()=>OpenItem(p));b.Width=266;b.Height=28;b.Margin=new Thickness(0);b.HorizontalContentAlignment=HorizontalAlignment.Left;Place(c,b,17,48+31*n++);}
+ var header=ExBtn("Открыть папку",()=>OpenItem(opt.Folder),126,27,true,false,12);Place(c,header,157,7);
+ try{int n=0;foreach(string p in Directory.EnumerateFileSystemEntries(opt.Folder).Where(VisibleEntry).Take(5)){
+ var b=ExBtn(Path.GetFileName(p),()=>OpenItem(p),266,27,false,true,12.5);Place(c,b,17,48+31*n++);}
  if(n==0)Txt(c,"Папка пуста",18,64,252,31,16);
  }catch{Txt(c,"Нет доступа к папке",18,64,252,31,16);}}
- c.MouseRightButtonUp+=(a,b)=>Settings(i);return Shrink(c,opt.Scale[i]);
+ var o=Shrink(c,opt.Scale[i]);AttachDrag(o,i);return o;
  }
  static void OpenItem(string path){try{Process.Start(new ProcessStartInfo(path){UseShellExecute=true});}catch(Exception e){Notify("Не удалось открыть",e.Message);}}
  static void UpdateExtras(bool change){

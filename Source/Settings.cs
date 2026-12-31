@@ -26,6 +26,8 @@ using System.Text.Json.Serialization;
 partial class Polar {
 
  static Forms.NotifyIcon tray;static Window prefs;
+ static int stTab=-1;static TextBox stXBox,stYBox;static ListBox stList;
+ static void SyncPosition(int i){if(stTab==i&&stXBox!=null&&stYBox!=null){stXBox.Text=opt.X[i].ToString();stYBox.Text=opt.Y[i].ToString();}}
  static Button Button(string name,Action fn){
  var b=new Button{Content=name,FontSize=14,Padding=new Thickness(9,5,9,5),Margin=new Thickness(3),Foreground=Col("#ECF6FC"),Background=Col("#23475A"),BorderBrush=Col("#48748A"),Cursor=Cursors.Hand};
  b.Click+=(s,e)=>{try{fn();}catch(Exception ex){Notify(name,ex.Message);}};return b;}
@@ -185,9 +187,13 @@ partial class Polar {
   return row;
  }
 
- static Window Settings(int index=0,bool hidden=false){
- if(!hidden&&prefs!=null){prefs.Activate();return prefs;}
- var w=new Window{Title="Полярный сигнал — Настройки",Width=900,Height=740,WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen,FontFamily=new FontFamily("Segoe UI"),UseLayoutRounding=true,SnapsToDevicePixels=true};
+ static Window Settings(int index=-1,bool hidden=false){
+ if(!hidden&&prefs!=null){
+  if(index>=0&&stList!=null&&index<stList.Items.Count)stList.SelectedIndex=index;
+  if(prefs.WindowState==WindowState.Minimized)prefs.WindowState=WindowState.Normal;
+  prefs.Activate();return prefs;
+ }
+ var w=new Window{Title="Полярный сигнал — Настройки",Width=900,Height=820,WindowStyle=WindowStyle.None,AllowsTransparency=true,Background=Brushes.Transparent,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterScreen,FontFamily=new FontFamily("Segoe UI"),UseLayoutRounding=true,SnapsToDevicePixels=true};
  TextOptions.SetTextFormattingMode(w,TextFormattingMode.Display);
  ImageSource appIcon=null;
  try{using var ico=System.Drawing.Icon.ExtractAssociatedIcon(Launcher);if(ico!=null)appIcon=System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(ico.Handle,Int32Rect.Empty,BitmapSizeOptions.FromEmptyOptions());}catch{}
@@ -243,7 +249,7 @@ partial class Polar {
 
  // footer
  var footer=new Grid{Margin=new Thickness(26,8,26,14)};
- footer.Children.Add(StTx("Изменения применяются сразу и сохраняются автоматически",12.5,"#6E8CA0"));
+ footer.Children.Add(StTx("Виджеты можно перетаскивать мышью на рабочем столе  ·  изменения сохраняются автоматически",12.5,"#6E8CA0"));
  var done=StAccent("Готово",()=>w.Close());done.HorizontalAlignment=HorizontalAlignment.Right;footer.Children.Add(done);
  DockPanel.SetDock(footer,System.Windows.Controls.Dock.Bottom);dock.Children.Add(footer);
 
@@ -253,7 +259,7 @@ partial class Polar {
  main.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(14)});
  main.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
  var navCard=new Border{CornerRadius=new CornerRadius(16),Background=StA(0x66,0x04,0x0F,0x1A),BorderBrush=StA(0x1F,255,255,255),BorderThickness=new Thickness(1),Padding=new Thickness(8)};
- var list=new ListBox{Background=Brushes.Transparent,BorderThickness=new Thickness(0),FocusVisualStyle=null,ItemContainerStyle=StItemStyle(42)};
+ var list=new ListBox{Background=Brushes.Transparent,BorderThickness=new Thickness(0),FocusVisualStyle=null,ItemContainerStyle=StItemStyle(42)};stList=list;
  ScrollViewer.SetHorizontalScrollBarVisibility(list,ScrollBarVisibility.Disabled);ScrollViewer.SetVerticalScrollBarVisibility(list,ScrollBarVisibility.Disabled);
  foreach(var n in titlesRU)list.Items.Add(n);
  navCard.Child=list;Grid.SetColumn(navCard,0);main.Children.Add(navCard);
@@ -322,7 +328,7 @@ partial class Polar {
    var l=StTx(cap,12,"#9FBACD",600);l.Margin=new Thickness(2,0,0,4);sp.Children.Add(l);
    var tb=StInput(val.ToString(),36,82,true);sp.Children.Add(tb);Grid.SetColumn(sp,col);pg.Children.Add(sp);return tb;
   }
-  var x=Coord(0,"X",opt.X[i]);var y=Coord(1,"Y",opt.Y[i]);
+  var x=Coord(0,"X",opt.X[i]);var y=Coord(1,"Y",opt.Y[i]);stTab=i;stXBox=x;stYBox=y;
   var move=StPill("Переместить",null,()=>{
    if(!int.TryParse(x.Text,out var nx)||!int.TryParse(y.Text,out var ny)||!Forms.Screen.AllScreens.Any(d=>d.WorkingArea.Contains(nx+30,ny+30)))throw new Exception("Укажите координаты на одном из трёх экранов.");
    opt.X[i]=nx;opt.Y[i]=ny;Commit();});
@@ -368,7 +374,7 @@ partial class Polar {
    var refresh=StPill("Обновить погоду","↻",async()=>{await Fetch(true);Fill(2);});refresh.HorizontalAlignment=HorizontalAlignment.Left;refresh.Margin=new Thickness(0,10,0,0);pane.Children.Add(refresh);
   }
   if(i==6||i==8){
-   var tb=StArea(i==6?opt.Note:opt.Sticker,128);tb.Margin=new Thickness(0,10,0,0);pane.Children.Add(tb);
+   var tb=StArea(i==6?opt.Note:opt.Sticker,118);tb.Margin=new Thickness(0,10,0,0);pane.Children.Add(tb);
    var save=StAccent("Сохранить текст",()=>{if(i==6)opt.Note=tb.Text;else opt.Sticker=tb.Text;Commit();});save.HorizontalAlignment=HorizontalAlignment.Left;save.Margin=new Thickness(0,12,0,0);pane.Children.Add(save);
   }
   if(i==7){
@@ -379,8 +385,8 @@ partial class Polar {
   }
  }
  list.SelectionChanged+=(s,e)=>{if(list.SelectedIndex>=0)Fill(list.SelectedIndex);};
- list.SelectedIndex=Math.Max(0,Math.Min(index,titlesRU.Length-1));
- if(!hidden){prefs=w;w.Closed+=(s,e)=>prefs=null;w.Show();}return w;
+ list.SelectedIndex=index<0?0:Math.Max(0,Math.Min(index,titlesRU.Length-1));
+ if(!hidden){prefs=w;w.Closed+=(s,e)=>{prefs=null;stList=null;stTab=-1;stXBox=null;stYBox=null;};w.Show();}return w;
  }
  static void Tray(){
  tray=new Forms.NotifyIcon{Text="Полярный сигнал",Icon=System.Drawing.Icon.ExtractAssociatedIcon(Launcher),Visible=true};

@@ -36,8 +36,8 @@ partial class Polar {
   var date=new DateTime(2026,12,28,0,12,34);Assert(TimeText(date)=="00:12:34"&&!fahrenheit,"defaults");
   Verify(Shrink(Face(date),.67),"Widgets");Verify(Part(1,new DateTime(2026,3,31)),"SixWeeks");
   for(int n=0;n<9;n++){
-    var settings=Settings(n,true);var view=(FrameworkElement)settings.Content;view.Measure(new Size(900,740));view.Arrange(new Rect(0,0,900,740));view.UpdateLayout();
-    if(n==0){var c=new Canvas{Width=900,Height=740,Background=Col("#0B1C2A")};settings.Content=null;view.Width=856;view.Height=716;Place(c,view,0,0);Verify(c,"Settings");}
+    var settings=Settings(n,true);var view=(FrameworkElement)settings.Content;view.Measure(new Size(900,820));view.Arrange(new Rect(0,0,900,820));view.UpdateLayout();
+    if(n==0){var c=new Canvas{Width=900,Height=820,Background=Col("#0B1C2A")};settings.Content=null;view.Width=856;view.Height=796;Place(c,view,0,0);Verify(c,"Settings");}
     settings.Close();
     if(n>=3)Verify(Small(n),"Widget"+n);
   }
@@ -73,7 +73,7 @@ partial class Polar {
    engine=Engine(Environment.ProcessId.ToString());
    if(engine.WaitForExit(1300)){Log("Не удалось запустить обои "+engine.ExitCode);return 22;}
    if(activate&&!File.Exists(Path.Combine(app,"active.flag")))File.WriteAllText(Path.Combine(app,"active.flag"),"active");
-   Present(DateTime.Now,true);shelf=Screen(Shrink(Dock(),.75),656,1180,true);UpdateExtras(true);
+   Present(DateTime.Now,true);shelf=Screen(Shrink(Dock(),.75),656,1180,true,"PolarSignalShelf");UpdateExtras(true);
    if(opt.ShowBar)StartBar();
    Tray();ready=true;if(activate)SetStartup(true);
    wpf.DispatcherUnhandledException+=(o,e)=>{Log("Ошибка интерфейса "+e.Exception.GetType().Name);e.Handled=true;};

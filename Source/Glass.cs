@@ -77,21 +77,23 @@ partial class Polar {
   var outer=new Canvas{Width=Math.Ceiling((sw[i]+58)*z),Height=Math.Ceiling((sh[i]+63)*z),ClipToBounds=true};
   content.RenderTransform=new ScaleTransform(z,z);
   RenderOptions.SetBitmapScalingMode(content,BitmapScalingMode.HighQuality);
-  Place(outer,content,(29-sx[i])*z,(29-sy[i])*z);return outer;
+  Place(outer,content,(29-sx[i])*z,(29-sy[i])*z);AttachDrag(outer,i);return outer;
  }
  static string VisibleText(DependencyObject node){
   if(node is TextBlock t)return t.Text;
   var r=new List<string>();for(int j=0;j<VisualTreeHelper.GetChildrenCount(node);j++){string item=VisibleText(VisualTreeHelper.GetChild(node,j));if(item!="")r.Add(item);}
   return string.Join(" ",r);
  }
+ static int draggingWidget=-1;
  static void Present(DateTime now,bool changed){
   for(int i=0;i<3;i++){
+   if(draggingWidget==i)continue;
    var w=wins[i];
    if(!opt.Shown[i]){if(w!=null&&w.IsVisible)w.Hide();drawn[i]="";continue;}
    string key=i==0?now.ToString(seconds?"yyyyMMddHHmmss":"yyyyMMddHHmm"):i==1?now.ToString("yyyyMMdd"):temperature+condition+(now.Hour>=7&&now.Hour<19);
    if(changed||key!=drawn[i]){
     var scene=Part(i,now);
-    if(w==null){w=wins[i]=Screen(scene,xx[i],yy[i],false,titles[i]);}
+    if(w==null){w=wins[i]=Screen(scene,xx[i],yy[i],true,titles[i]);}
     else{w.Width=scene.Width;w.Height=scene.Height;w.Left=xx[i];w.Top=yy[i];w.Content=scene;}
     w.Opacity=opt.Opacity[i];if(!w.IsVisible){w.Show();Lower(new WindowInteropHelper(w).Handle);}
     if(liveSamples++<6){
@@ -144,8 +146,37 @@ partial class Polar {
  static void Lower(IntPtr h){
    var desk=FindWindowW("Progman",null);var prev=GetWindow(desk,3);if(prev!=h)SetWindowPos(h,prev==IntPtr.Zero?(IntPtr)1:prev,0,0,0,0,19);
  }
+ static void AttachDrag(Canvas root,int i){
+  root.Background=Brushes.Transparent;root.Cursor=Cursors.SizeAll;
+  Window w=null;bool dragging=false;double left0=0,top0=0;Point p0=new Point();double sx=1,sy=1;
+  void End(bool save){
+   if(!dragging)return;dragging=false;draggingWidget=-1;
+   if(root.IsMouseCaptured)root.ReleaseMouseCapture();
+   if(save&&w!=null){try{int nx=(int)Math.Round(w.Left),ny=(int)Math.Round(w.Top);if(nx!=opt.X[i]||ny!=opt.Y[i]){opt.X[i]=nx;opt.Y[i]=ny;SyncPosition(i);Commit();}}catch(Exception ex){Notify("Перемещение",ex.Message);}}
+   w=null;
+  }
+  root.MouseLeftButtonDown+=(s,e)=>{
+   if(e.ButtonState!=MouseButtonState.Pressed||dragging)return;
+   w=Window.GetWindow(root);if(w==null)return;
+   dragging=true;draggingWidget=i;e.Handled=true;
+   left0=w.Left;top0=w.Top;p0=w.PointToScreen(e.GetPosition(w));var dpi=VisualTreeHelper.GetDpi(w);sx=dpi.DpiScaleX;sy=dpi.DpiScaleY;
+   root.CaptureMouse();
+  };
+  root.MouseMove+=(s,e)=>{
+   if(!dragging||w==null)return;
+   if(e.LeftButton!=MouseButtonState.Pressed){End(true);return;}
+   var cp=w.PointToScreen(e.GetPosition(w));double dx=(cp.X-p0.X)/sx,dy=(cp.Y-p0.Y)/sy;
+   var wa=Forms.Screen.FromPoint(new System.Drawing.Point((int)cp.X,(int)cp.Y)).WorkingArea;
+   w.Left=Math.Max(wa.Left/sx-30,Math.Min(wa.Right/sx-31,left0+dx));
+   w.Top=Math.Max(wa.Top/sy-30,Math.Min(wa.Bottom/sy-31,top0+dy));
+   e.Handled=true;
+  };
+  root.MouseLeftButtonUp+=(s,e)=>{if(dragging){e.Handled=true;End(true);}};
+  root.LostMouseCapture+=(s,e)=>{if(dragging)End(true);};
+  root.MouseRightButtonUp+=(s,e)=>{e.Handled=true;Settings(i);};
+ }
  static Window Screen(Canvas scene,int x,int y,bool click,string title="PolarSignalTime"){
-   var w=new Window{WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,Background=Brushes.Transparent,ShowActivated=false,ShowInTaskbar=false,Focusable=false,Width=scene.Width,Height=scene.Height,Content=scene,Left=x,Top=y,Title=click?"PolarSignalShelf":title};
+   var w=new Window{WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,Background=Brushes.Transparent,ShowActivated=false,ShowInTaskbar=false,Focusable=false,Width=scene.Width,Height=scene.Height,Content=scene,Left=x,Top=y,Title=title};
    var h=new WindowInteropHelper(w).EnsureHandle();
    SetWindowLongW(h,-20,GetWindowLongW(h,-20)|0x08000080|(click?0:32));
    if(click)HwndSource.FromHwnd(h).AddHook((IntPtr wh,int msg,IntPtr wp,IntPtr lp,ref bool handled)=>{if(msg==0x21){beforeMouse=GetForegroundWindow();beforeTime=Environment.TickCount64;handled=true;return (IntPtr)3;}return IntPtr.Zero;});
