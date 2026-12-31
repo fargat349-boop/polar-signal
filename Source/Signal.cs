@@ -36,8 +36,8 @@ partial class Polar {
   var date=new DateTime(2026,12,28,0,12,34);Assert(TimeText(date)=="00:12:34"&&!fahrenheit,"defaults");
   Verify(Shrink(Face(date),.67),"Widgets");Verify(Part(1,new DateTime(2026,3,31)),"SixWeeks");
   for(int n=0;n<9;n++){
-    var settings=Settings(n,true);var view=(FrameworkElement)settings.Content;view.Measure(new Size(710,590));view.Arrange(new Rect(0,0,710,590));view.UpdateLayout();
-    if(n==0){var c=new Canvas{Width=710,Height=590,Background=Col("#0B1C2A")};settings.Content=null;Place(c,view,0,0);view.Margin=new Thickness(18);view.Width=674;view.Height=554;Verify(c,"Settings");}
+    var settings=Settings(n,true);var view=(FrameworkElement)settings.Content;view.Measure(new Size(900,740));view.Arrange(new Rect(0,0,900,740));view.UpdateLayout();
+    if(n==0){var c=new Canvas{Width=900,Height=740,Background=Col("#0B1C2A")};settings.Content=null;view.Width=856;view.Height=716;Place(c,view,0,0);Verify(c,"Settings");}
     settings.Close();
     if(n>=3)Verify(Small(n),"Widget"+n);
   }
